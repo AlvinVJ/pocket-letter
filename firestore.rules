@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == 'FZ0fEIWlcaViPZvuJktQ0ktjaeR2';
+    }
+
+    function commentsOf(data) {
+      return data.commentVersions is list ? data.commentVersions : [];
+    }
+
+    function isSeenMark() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastOpenedAt']);
+    }
+
+    function isCommentAppend() {
+      let oldComments = commentsOf(resource.data);
+      let newComments = commentsOf(request.resource.data);
+      let newest = newComments[newComments.size() - 1];
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['commentVersions'])
+        && newComments.size() == oldComments.size() + 1
+        && newComments.toSet().hasAll(oldComments.toSet())
+        && newest.keys().hasOnly(['body', 'createdAt'])
+        && newest.body is string
+        && newest.body.size() > 0
+        && newest.body.size() <= 1000
+        && newest.createdAt is timestamp;
+    }
+
+    match /pocket-letter/{dropId} {
+      allow read: if true;
+      allow create, delete, update: if isAdmin();
+
+      match /messages/{messageId} {
+        allow read: if true;
+        allow create, delete: if isAdmin();
+        allow update: if isAdmin() || isSeenMark() || isCommentAppend();
+
+        // Legacy comment docs: readable so History can fall back until copied.
+        match /comments/{commentId} {
+          allow read: if true;
+          allow create, update, delete: if false;
+        }
+      }
+    }
+  }
+}

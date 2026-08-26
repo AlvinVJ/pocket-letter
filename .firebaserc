@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "bubaa-c93f7"
+  },
+  "targets": {
+    "bubaa-c93f7": {
+      "hosting": {
+        "admin": [
+          "pocket-letter-admin"
+        ],
+        "reader": [
+          "pocket-letter"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

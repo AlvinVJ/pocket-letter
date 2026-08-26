@@ -1,0 +1,19 @@
+# Flutter
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/build/
+**/.pub-cache/
+**/.pub/
+
+# Secrets / local
+**/.env
+**/serviceAccount.json
+**/*.pem
+
+# Misc
+.DS_Store
+.idea/
+*.iml
+**/*.log
+**/firebase_options.dart
